@@ -12,7 +12,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Where the "auth" middleware sends visitors who are not logged in.
+        $middleware->redirectGuestsTo(fn () => route('login'));
+
+        // Where the "guest" middleware sends users who are already logged in.
+        $middleware->redirectUsersTo(fn () => route('applications.index'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

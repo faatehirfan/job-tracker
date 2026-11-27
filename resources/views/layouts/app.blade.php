@@ -10,8 +10,19 @@
     <header>
         <h1>Job Tracker</h1>
         <nav>
-            <a href="{{ route('applications.index') }}">Applications</a>
-            <a href="{{ route('companies.index') }}">Companies</a>
+            @auth
+                <a href="{{ route('applications.index') }}">Applications</a>
+                <a href="{{ route('companies.index') }}">Companies</a>
+
+                <form method="POST" action="{{ route('logout') }}" style="display: inline;">
+                    @csrf
+                    <small>Logged in as {{ auth()->user()->name }}</small>
+                    <button type="submit">Log out</button>
+                </form>
+            @else
+                <a href="{{ route('login') }}">Log in</a>
+                <a href="{{ route('register') }}">Register</a>
+            @endauth
         </nav>
     </header>
 
