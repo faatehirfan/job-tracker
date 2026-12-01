@@ -2,8 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Company;
-use App\Models\JobApplication;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -17,15 +15,17 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $demo = User::firstOrCreate(
+            ['email' => config('demo.email')],
+            [
+                'name' => config('demo.name'),
+                'password' => config('demo.password'),
+                'email_verified_at' => now(),
+            ],
+        );
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
-
-        Company::factory(20)->create();
-        JobApplication::factory(20)->create();
-
+        if ($demo->companies()->doesntExist()) {
+            $this->call(CompanySeeder::class);
+        }
     }
 }

@@ -2,16 +2,21 @@
 
 use App\Models\Company;
 use App\Models\JobApplication;
+use App\Models\User;
 
 /**
  * A request body that passes validation. Each test breaks one field.
  *
  * @return array<string, mixed>
  */
-function validApplication(array $overrides = []): array
+function validApplication(array $overrides = [], ?User $user = null): array
 {
+    $companyFactory = $user !== null
+        ? Company::factory()->for($user)
+        : Company::factory();
+
     return array_merge([
-        'company_id' => Company::factory()->create()->id,
+        'company_id' => $companyFactory->create()->id,
         'role_title' => 'Junior Laravel Developer',
         'status' => 'wishlist',
         'salary_min' => 4000,
@@ -20,14 +25,20 @@ function validApplication(array $overrides = []): array
 }
 
 test('a valid application passes validation', function () {
-    $this->post(route('applications.store'), validApplication())
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->post(route('applications.store'), validApplication([], $user))
         ->assertSessionHasNoErrors();
 
     expect(JobApplication::count())->toBe(1);
 });
 
 test('bad input is rejected and nothing is saved', function (array $input, string $field) {
-    $this->post(route('applications.store'), validApplication($input))
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->post(route('applications.store'), validApplication($input, $user))
         ->assertSessionHasErrors($field);
 
     expect(JobApplication::count())->toBe(0);
@@ -45,20 +56,28 @@ test('bad input is rejected and nothing is saved', function (array $input, strin
 ]);
 
 test('the error message says which rule failed', function () {
-    $this->post(route('applications.store'), validApplication(['status' => 'ghosted']))
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->post(route('applications.store'), validApplication(['status' => 'ghosted'], $user))
         ->assertSessionHasErrors(['status' => 'The selected status is invalid.']);
 });
 
 test('update uses the same rules', function () {
-    $application = JobApplication::factory()->create();
+    $user = User::factory()->create();
+    $application = JobApplication::factory()->forUser($user)->create();
 
-    $this->put(route('applications.update', $application), validApplication(['status' => 'ghosted']))
+    $this->actingAs($user)
+        ->put(route('applications.update', $application), validApplication(['status' => 'ghosted'], $user))
         ->assertSessionHasErrors('status');
 });
 
 test('a failed submission sends you back to the form with your input', function () {
-    $this->from(route('applications.create'))
-        ->post(route('applications.store'), validApplication(['role_title' => '']))
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->from(route('applications.create'))
+        ->post(route('applications.store'), validApplication(['role_title' => ''], $user))
         ->assertRedirect(route('applications.create'))
         ->assertSessionHasInput('salary_min', 4000);
 });

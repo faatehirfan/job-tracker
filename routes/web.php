@@ -6,7 +6,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return redirect()->route('applications.index');
-});
+})->name('home');
 
-Route::resource('applications', JobApplicationController::class); // semua method ade
-Route::resource('companies', CompanyController::class)->only(['index', 'create', 'store', 'show']); // only 4 methods.
+Route::middleware('auth')->group(function () {
+    Route::resource('applications', JobApplicationController::class); // semua method ade
+    Route::resource('companies', CompanyController::class)->only(['index', 'create', 'store', 'show']); // only 4 methods.
+});
