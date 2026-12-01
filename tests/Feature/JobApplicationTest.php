@@ -3,43 +3,57 @@
 use App\Enums\ApplicationStatus;
 use App\Models\Company;
 use App\Models\JobApplication;
+use App\Models\User;
 
 test('the home page redirects to the applications list', function () {
     $this->get('/')->assertRedirect(route('applications.index'));
 });
 
+test('guests are redirected to login', function () {
+    $this->get(route('applications.index'))->assertRedirect(route('login'));
+    $this->get(route('applications.create'))->assertRedirect(route('login'));
+});
+
 test('index lists applications with their company', function () {
-    $application = JobApplication::factory()
-        ->for(Company::factory()->state(['name' => 'Kedai Kopi Digital Sdn Bhd']))
+    $user = User::factory()->create();
+    $company = Company::factory()->for($user)->create(['name' => 'Kedai Kopi Digital Sdn Bhd']);
+
+    JobApplication::factory()
+        ->for($company)
         ->create(['role_title' => 'Junior Laravel Developer']);
 
-    $this->get(route('applications.index'))
+    $this->actingAs($user)
+        ->get(route('applications.index'))
         ->assertOk()
         ->assertSee('Junior Laravel Developer')
         ->assertSee('Kedai Kopi Digital Sdn Bhd');
 });
 
 test('index runs the same number of queries for 1 or 20 applications', function () {
-    JobApplication::factory()->count(20)->create();
+    $user = User::factory()->create();
+    JobApplication::factory()->forUser($user)->count(20)->create();
 
     $this->expectsDatabaseQueryCount(2);
 
-    $this->get(route('applications.index'))->assertOk();
+    $this->actingAs($user)->get(route('applications.index'))->assertOk();
 });
 
 test('create shows the form', function () {
-    Company::factory()->create(['name' => 'Rimba Labs']);
+    $user = User::factory()->create();
+    Company::factory()->for($user)->create(['name' => 'Rimba Labs']);
 
-    $this->get(route('applications.create'))
+    $this->actingAs($user)
+        ->get(route('applications.create'))
         ->assertOk()
         ->assertSee('Add an application')
         ->assertSee('Rimba Labs');
 });
 
 test('store saves a new application and redirects to it', function () {
-    $company = Company::factory()->create();
+    $user = User::factory()->create();
+    $company = Company::factory()->for($user)->create();
 
-    $response = $this->post(route('applications.store'), [
+    $response = $this->actingAs($user)->post(route('applications.store'), [
         'company_id' => $company->id,
         'role_title' => 'Junior PHP Developer',
         'status' => 'applied',
@@ -55,6 +69,7 @@ test('store saves a new application and redirects to it', function () {
         ->assertSessionHas('status', 'Application added.');
 
     $this->assertDatabaseHas('job_applications', [
+        'user_id' => $user->id,
         'company_id' => $company->id,
         'role_title' => 'Junior PHP Developer',
         'status' => 'applied',
@@ -62,12 +77,28 @@ test('store saves a new application and redirects to it', function () {
     ]);
 });
 
+test('store rejects missing company_id or role_title', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->post(route('applications.store'), [
+            'company_id' => '',
+            'role_title' => '',
+            'status' => 'wishlist',
+        ])
+        ->assertSessionHasErrors(['company_id', 'role_title']);
+
+    expect(JobApplication::count())->toBe(0);
+});
+
 test('show displays one application', function () {
-    $application = JobApplication::factory()->applied()->create([
+    $user = User::factory()->create();
+    $application = JobApplication::factory()->forUser($user)->applied()->create([
         'role_title' => 'Backend Developer',
     ]);
 
-    $this->get(route('applications.show', $application))
+    $this->actingAs($user)
+        ->get(route('applications.show', $application))
         ->assertOk()
         ->assertSee('Backend Developer')
         ->assertSee($application->company->name)
@@ -75,17 +106,22 @@ test('show displays one application', function () {
 });
 
 test('edit shows the form filled in', function () {
-    $application = JobApplication::factory()->create(['role_title' => 'Full-Stack Developer']);
+    $user = User::factory()->create();
+    $application = JobApplication::factory()->forUser($user)->create([
+        'role_title' => 'Full-Stack Developer',
+    ]);
 
-    $this->get(route('applications.edit', $application))
+    $this->actingAs($user)
+        ->get(route('applications.edit', $application))
         ->assertOk()
         ->assertSee('value="Full-Stack Developer"', escape: false);
 });
 
 test('update changes the application', function () {
-    $application = JobApplication::factory()->create();
+    $user = User::factory()->create();
+    $application = JobApplication::factory()->forUser($user)->create();
 
-    $this->put(route('applications.update', $application), [
+    $this->actingAs($user)->put(route('applications.update', $application), [
         'company_id' => $application->company_id,
         'role_title' => $application->role_title,
         'status' => 'interviewing',
@@ -95,9 +131,11 @@ test('update changes the application', function () {
 });
 
 test('destroy deletes the application', function () {
-    $application = JobApplication::factory()->create();
+    $user = User::factory()->create();
+    $application = JobApplication::factory()->forUser($user)->create();
 
-    $this->delete(route('applications.destroy', $application))
+    $this->actingAs($user)
+        ->delete(route('applications.destroy', $application))
         ->assertRedirect(route('applications.index'));
 
     $this->assertDatabaseMissing('job_applications', ['id' => $application->id]);
