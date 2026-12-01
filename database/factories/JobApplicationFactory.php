@@ -5,8 +5,8 @@ namespace Database\Factories;
 use App\Enums\ApplicationStatus;
 use App\Models\Company;
 use App\Models\JobApplication;
-use Illuminate\Database\Eloquent\Factories\Factory;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
  * @extends Factory<JobApplication>
@@ -66,7 +66,7 @@ class JobApplicationFactory extends Factory
     public function configure(): static
     {
         return $this->afterMaking(function (JobApplication $application): void {
-            if ($application->user_id === null && $application->company !== null) {
+            if (! $application->user_id && $application->company !== null) {
                 $application->user_id = $application->company->user_id;
             }
         });

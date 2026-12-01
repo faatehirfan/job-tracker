@@ -10,7 +10,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('companies', function (Blueprint $table) {
-            $table->foreignId('user_id')->nullable()->after('id')->index(); //add nullable so existing companies yg takde user id still work and not crash.
+            $table->foreignId('user_id')->nullable()->after('id')->index(); // add nullable so existing companies yg takde user id still work and not crash.
             $table->dropUnique(['name']);
             $table->unique(['user_id', 'name']);
         });
