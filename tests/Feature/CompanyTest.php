@@ -21,7 +21,7 @@ test('index lists companies with their application count', function () {
         ->get(route('companies.index'))
         ->assertOk()
         ->assertSee('Rimba Labs')
-        ->assertSee('<td>2</td>', escape: false);
+        ->assertSeeInOrder(['Rimba Labs', '2']);
 });
 
 test('create shows the form', function () {

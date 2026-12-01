@@ -3,23 +3,47 @@
 @section('title', 'Add a company')
 
 @section('content')
-    <h2>Add a company</h2>
+    <div class="mx-auto max-w-2xl space-y-6">
+        <div>
+            <flux:heading size="xl" level="1">{{ __('Add a company') }}</flux:heading>
+            <flux:subheading>{{ __('Save a company you want to track job applications for.') }}</flux:subheading>
+        </div>
 
-    <form method="POST" action="{{ route('companies.store') }}">
-        @csrf
+        <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
+            <form method="POST" action="{{ route('companies.store') }}" class="space-y-5">
+                @csrf
 
-        <label for="name">Name</label>
-        <input id="name" name="name" type="text" value="{{ old('name') }}">
-        @error('name') <small>{{ $message }}</small> @enderror
+                <flux:input
+                    name="name"
+                    :label="__('Name')"
+                    type="text"
+                    :value="old('name')"
+                />
 
-        <label for="website">Website</label>
-        <input id="website" name="website" type="url" value="{{ old('website') }}">
-        @error('website') <small>{{ $message }}</small> @enderror
+                <flux:input
+                    name="website"
+                    :label="__('Website')"
+                    type="url"
+                    :value="old('website')"
+                    placeholder="https://example.com"
+                />
 
-        <label for="location">Location</label>
-        <input id="location" name="location" type="text" value="{{ old('location') }}">
-        @error('location') <small>{{ $message }}</small> @enderror
+                <flux:input
+                    name="location"
+                    :label="__('Location')"
+                    type="text"
+                    :value="old('location')"
+                />
 
-        <button type="submit">Save</button>
-    </form>
+                <div class="flex items-center gap-3 pt-1">
+                    <flux:button type="submit" variant="primary">
+                        {{ __('Save') }}
+                    </flux:button>
+                    <flux:link :href="route('companies.index')" class="text-sm">
+                        {{ __('Cancel') }}
+                    </flux:link>
+                </div>
+            </form>
+        </div>
+    </div>
 @endsection
