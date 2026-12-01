@@ -6,6 +6,7 @@ use App\Enums\ApplicationStatus;
 use App\Models\Company;
 use App\Models\JobApplication;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use App\Models\User;
 
 /**
  * @extends Factory<JobApplication>
@@ -60,5 +61,20 @@ class JobApplicationFactory extends Factory
             'status' => ApplicationStatus::Interviewing,
             'applied_on' => fake()->dateTimeBetween('-60 days', '-7 days'),
         ]);
+    }
+
+    public function configure(): static
+    {
+        return $this->afterMaking(function (JobApplication $application): void {
+            if ($application->user_id === null && $application->company !== null) {
+                $application->user_id = $application->company->user_id;
+            }
+        });
+    }
+
+    public function forUser(User $user): static
+    {
+        return $this->state(fn (): array => ['user_id' => $user->id])
+            ->for(Company::factory()->for($user));
     }
 }

@@ -14,6 +14,7 @@ class JobApplication extends Model
     use HasFactory;
 
     protected $fillable = [
+        'user_id',
         'company_id',
         'role_title',
         'status',
@@ -39,5 +40,10 @@ class JobApplication extends Model
     public function company(): BelongsTo // 1 job application belongs to 1 company.
     {
         return $this->belongsTo(Company::class); // supaya boleh access data between 2 tables.
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 }

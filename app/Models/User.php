@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -28,5 +29,17 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    //relationships user with job application
+    public function jobApplications(): HasMany // 1 user has many job application.
+    {
+        return $this->hasMany(JobApplication::class);
+    }
+
+    //relationships user with company
+    public function companies(): HasMany // 1 user has many company.
+    {
+        return $this->hasMany(Company::class);
     }
 }
