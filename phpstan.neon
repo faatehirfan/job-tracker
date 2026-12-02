@@ -9,3 +9,5 @@ parameters:
         - routes/
 
     level: 5
+    # Read each model's casts() method, so $application->status is an ApplicationStatus, not a string.
+    parseModelCastsMethod: true
