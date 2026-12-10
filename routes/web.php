@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\Api\V1\JobApplicationController as ApiJobApplicationController;
+use App\Http\Controllers\Api\v1\JobApplicationController as ApiJobApplicationController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\JobApplicationController;
 use Illuminate\Support\Facades\Route;
