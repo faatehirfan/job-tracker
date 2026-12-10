@@ -22,7 +22,7 @@ class User extends Authenticatable implements MustVerifyEmail
     use HasApiTokens;
 
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasFactory, Notifiable;
 
     /**
      * Get the attributes that should be cast.
