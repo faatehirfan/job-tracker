@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\v1\CompanyController;
 use App\Http\Controllers\Api\v1\JobApplicationController;
 use App\Http\Controllers\Api\v1\TokenController;
 use Illuminate\Http\Request;
@@ -20,5 +21,6 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::delete('/tokens/current', [TokenController::class, 'destroy'])->name('tokens.destroy');
 
         Route::apiResource('applications', JobApplicationController::class);
+        Route::apiResource('companies', CompanyController::class);
     });
 });

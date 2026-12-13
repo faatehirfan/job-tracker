@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api\v1;
 
 use App\Enums\ApplicationStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreJobApplicationRequest;
+use App\Http\Requests\UpdateJobApplicationRequest;
 use App\Http\Resources\JobApplicationResource;
 use App\Models\JobApplication;
 use Illuminate\Http\JsonResponse;
@@ -37,11 +39,9 @@ class JobApplicationController extends Controller
     /**
      * POST /api/v1/applications
      */
-    public function store(Request $request): JsonResponse
+    public function store(StoreJobApplicationRequest $request): JsonResponse
     {
-        $validated = $request->validate($this->rules(), $this->messages());
-
-        $application = $request->user()->jobApplications()->create($validated);
+        $application = $request->user()->jobApplications()->create($request->validated());
         $application->load('company');
 
         return JobApplicationResource::make($application)
@@ -62,11 +62,9 @@ class JobApplicationController extends Controller
     /**
      * PUT or PATCH /api/v1/applications/{application}
      */
-    public function update(Request $request, JobApplication $application): JobApplicationResource
+    public function update(UpdateJobApplicationRequest $request, JobApplication $application): JobApplicationResource
     {
-        $validated = $request->validate($this->rules(), $this->messages());
-
-        $application->update($validated);
+        $application->update($request->validated());
         $application->load('company');
 
         return JobApplicationResource::make($application);
@@ -80,34 +78,5 @@ class JobApplicationController extends Controller
         $application->delete();
 
         return response()->noContent();
-    }
-
-    /**
-     * The same rules and messages as the web controller. Week 5 moves them into one form request.
-     *
-     * @return array<string, mixed>
-     */
-    private function rules(): array
-    {
-        return [
-            'company_id' => ['required', 'exists:companies,id'],
-            'role_title' => ['required', 'string', 'max:255'],
-            'status' => ['required', Rule::enum(ApplicationStatus::class)],
-            'salary_min' => ['nullable', 'integer', 'min:0'],
-            'salary_max' => ['nullable', 'integer', 'gte:salary_min'],
-            'applied_on' => ['nullable', 'date'],
-            'notes' => ['nullable', 'string', 'max:5000'],
-        ];
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    private function messages(): array
-    {
-        return [
-            'company_id.exists' => 'The selected company does not exist.',
-            'salary_max.gte' => 'The maximum salary cannot be lower than the minimum salary.',
-        ];
     }
 }
