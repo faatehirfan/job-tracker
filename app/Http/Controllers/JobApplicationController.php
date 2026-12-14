@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateJobApplicationRequest;
 use App\Models\JobApplication;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class JobApplicationController extends Controller
@@ -43,11 +44,15 @@ class JobApplicationController extends Controller
 
     public function show(JobApplication $application): View
     {
+        Gate::authorize('view', $application);
+
         return view('applications.show', ['application' => $application]); // binding
     }
 
     public function edit(Request $request, JobApplication $application): View
     {
+        Gate::authorize('update', $application);
+
         return view('applications.edit', [
             'application' => $application,
             'companies' => $request->user()->companies()->orderBy('name')->get(),
@@ -66,6 +71,8 @@ class JobApplicationController extends Controller
 
     public function destroy(JobApplication $application): RedirectResponse
     {
+        Gate::authorize('delete', $application);
+
         $application->delete();
 
         return redirect()

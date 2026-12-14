@@ -12,6 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 class JobApplicationController extends Controller
@@ -54,6 +55,8 @@ class JobApplicationController extends Controller
      */
     public function show(JobApplication $application): JobApplicationResource
     {
+        Gate::authorize('view', $application);
+
         $application->load('company');
 
         return JobApplicationResource::make($application);
@@ -75,6 +78,8 @@ class JobApplicationController extends Controller
      */
     public function destroy(JobApplication $application): Response
     {
+        Gate::authorize('delete', $application);
+
         $application->delete();
 
         return response()->noContent();

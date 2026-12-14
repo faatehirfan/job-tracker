@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
 
 class CompanyController extends Controller
 {
@@ -48,6 +49,8 @@ class CompanyController extends Controller
      */
     public function show(Company $company): CompanyResource
     {
+        Gate::authorize('view', $company);
+
         return CompanyResource::make($company);
     }
 
@@ -66,6 +69,8 @@ class CompanyController extends Controller
      */
     public function destroy(Company $company): Response
     {
+        Gate::authorize('delete', $company);
+
         $company->delete();
 
         return response()->noContent();
