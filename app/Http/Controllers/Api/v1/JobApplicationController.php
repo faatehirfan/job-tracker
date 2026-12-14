@@ -8,6 +8,7 @@ use App\Http\Requests\StoreJobApplicationRequest;
 use App\Http\Requests\UpdateJobApplicationRequest;
 use App\Http\Resources\JobApplicationResource;
 use App\Models\JobApplication;
+use App\Services\JobApplicationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -17,6 +18,8 @@ use Illuminate\Validation\Rule;
 
 class JobApplicationController extends Controller
 {
+    public function __construct(private readonly JobApplicationService $service) {}
+
     /**
      * GET /api/v1/applications: your applications, newest first, one page at a time.
      */
@@ -42,7 +45,7 @@ class JobApplicationController extends Controller
      */
     public function store(StoreJobApplicationRequest $request): JsonResponse
     {
-        $application = $request->user()->jobApplications()->create($request->validated());
+        $application = $this->service->create($request->user(), $request->validated());
         $application->load('company');
 
         return JobApplicationResource::make($application)
@@ -67,7 +70,7 @@ class JobApplicationController extends Controller
      */
     public function update(UpdateJobApplicationRequest $request, JobApplication $application): JobApplicationResource
     {
-        $application->update($request->validated());
+        $this->service->update($application, $request->validated());
         $application->load('company');
 
         return JobApplicationResource::make($application);
@@ -80,7 +83,7 @@ class JobApplicationController extends Controller
     {
         Gate::authorize('delete', $application);
 
-        $application->delete();
+        $this->service->delete($application);
 
         return response()->noContent();
     }
