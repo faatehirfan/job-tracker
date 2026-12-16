@@ -67,6 +67,15 @@
                     </dd>
                 </div>
 
+                <div>
+                    <dt class="text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                        {{ __('Tags') }}
+                    </dt>
+                    <dd class="mt-1 text-sm text-zinc-900 dark:text-white">
+                        {{ $application->tags->pluck('name')->join(', ') ?: 'None' }}
+                    </dd>
+                </div>
+
                 <div class="sm:col-span-2">
                     <dt class="text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                         {{ __('Notes') }}

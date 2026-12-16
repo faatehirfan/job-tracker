@@ -31,7 +31,7 @@ class JobApplicationController extends Controller
         ]);
 
         $applications = $request->user()->jobApplications()
-            ->with('company')
+            ->with(['company', 'tags'])
             ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
             ->latest()
             ->paginate($filters['per_page'] ?? 15)
@@ -46,7 +46,7 @@ class JobApplicationController extends Controller
     public function store(StoreJobApplicationRequest $request): JsonResponse
     {
         $application = $this->service->create($request->user(), $request->validated());
-        $application->load('company');
+        $application->load(['company', 'tags']);
 
         return JobApplicationResource::make($application)
             ->response()
@@ -60,7 +60,7 @@ class JobApplicationController extends Controller
     {
         Gate::authorize('view', $application);
 
-        $application->load('company');
+        $application->load(['company', 'tags']);
 
         return JobApplicationResource::make($application);
     }
@@ -71,7 +71,7 @@ class JobApplicationController extends Controller
     public function update(UpdateJobApplicationRequest $request, JobApplication $application): JobApplicationResource
     {
         $this->service->update($application, $request->validated());
-        $application->load('company');
+        $application->load(['company', 'tags']);
 
         return JobApplicationResource::make($application);
     }

@@ -18,9 +18,8 @@ class JobApplicationController extends Controller
 
     public function index(Request $request): View
     {
-        $applications = $request->user()
-            ->jobApplications()
-            ->with('company')
+        $applications = $request->user()->jobApplications()
+            ->with(['company', 'tags'])
             ->latest()
             ->get();
 

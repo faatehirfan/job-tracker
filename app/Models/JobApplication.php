@@ -7,6 +7,7 @@ use Database\Factories\JobApplicationFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class JobApplication extends Model
 {
@@ -43,9 +44,18 @@ class JobApplication extends Model
         return $this->belongsTo(Company::class); // supaya boleh access data between 2 tables.
     }
 
-    /** @return BelongsTo<User, $this> */
+    /**
+     * Typed for Larastan: without it, $application->user is a plain Model and has no tags().
+     *
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class)->withTimestamps()->orderBy('name');
     }
 }

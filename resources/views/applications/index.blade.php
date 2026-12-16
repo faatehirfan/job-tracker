@@ -58,6 +58,7 @@
                                 <th class="px-4 py-3 font-medium">{{ __('Company') }}</th>
                                 <th class="px-4 py-3 font-medium">{{ __('Status') }}</th>
                                 <th class="px-4 py-3 font-medium">{{ __('Applied on') }}</th>
+                                <th class="px-4 py-3 font-medium">{{ __('Tags') }}</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
@@ -77,6 +78,10 @@
                                     <td class="px-4 py-3 text-zinc-600 dark:text-zinc-400">
                                         {{ $application->applied_on?->format('j M Y') ?? '-' }}
                                     </td>
+                                    <td class="px-4 py-3 text-zinc-600 dark:text-zinc-300">
+                                        {{ $application->tags->pluck('name')->join(', ') ?: '-' }}
+                                    </td>
+
                                 </tr>
                             @endforeach
                         </tbody>
