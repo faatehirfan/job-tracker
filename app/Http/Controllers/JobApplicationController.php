@@ -48,6 +48,8 @@ class JobApplicationController extends Controller
     {
         Gate::authorize('view', $application);
 
+        $application->load('statusChanges');
+
         return view('applications.show', ['application' => $application]); // binding
     }
 
@@ -58,7 +60,8 @@ class JobApplicationController extends Controller
         return view('applications.edit', [
             'application' => $application,
             'companies' => $request->user()->companies()->orderBy('name')->get(),
-            'statuses' => ApplicationStatus::cases(),
+            // Only where the pipeline allows this application to go, plus where it is now.
+            'statuses' => [$application->status, ...$application->status->allowedNext()],
         ]);
     }
 

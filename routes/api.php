@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\v1\CompanyController;
 use App\Http\Controllers\Api\v1\JobApplicationController;
+use App\Http\Controllers\Api\v1\JobApplicationStageController;
 use App\Http\Controllers\Api\v1\TokenController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -22,5 +23,6 @@ Route::prefix('v1')->name('api.v1.')->middleware('throttle:api')->group(function
 
         Route::apiResource('applications', JobApplicationController::class);
         Route::apiResource('companies', CompanyController::class);
+        Route::post('/applications/{application}/stage', JobApplicationStageController::class)->name('applications.stage');
     });
 });

@@ -32,6 +32,7 @@ class JobApplicationResource extends JsonResource
             'company_id' => $this->company_id,
             'company' => CompanyResource::make($this->whenLoaded('company')),
             'tags' => $this->whenLoaded('tags', fn () => $this->tags->pluck('name')),
+            'status_history' => ApplicationStatusChangeResource::collection($this->whenLoaded('statusChanges')),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

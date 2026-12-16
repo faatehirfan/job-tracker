@@ -78,10 +78,19 @@
                                     <td class="px-4 py-3 text-zinc-600 dark:text-zinc-400">
                                         {{ $application->applied_on?->format('j M Y') ?? '-' }}
                                     </td>
-                                    <td class="px-4 py-3 text-zinc-600 dark:text-zinc-300">
-                                        {{ $application->tags->pluck('name')->join(', ') ?: '-' }}
+                                    <td class="px-4 py-3 text-zinc-600 dark:text-zinc-400">
+                                        @if ($application->tags->isNotEmpty())
+                                            <div class="flex flex-wrap gap-1">
+                                                @foreach ($application->tags as $tag)
+                                                    <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-800 dark:bg-zinc-700 dark:text-zinc-200">
+                                                        {{ $tag->name }}
+                                                    </span>
+                                                @endforeach
+                                            </div>
+                                        @else
+                                            -
+                                        @endif
                                     </td>
-
                                 </tr>
                             @endforeach
                         </tbody>

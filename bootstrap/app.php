@@ -1,9 +1,11 @@
 <?php
 
+use App\Exceptions\InvalidStatusTransition;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 
@@ -20,6 +22,13 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+        );
+
+        // A move the pipeline forbids is the user's input being wrong, so it is answered like any
+        // other validation error on "status": back to the form with the message, or a 422 on the API.
+        $exceptions->map(
+            InvalidStatusTransition::class,
+            fn (InvalidStatusTransition $e) => ValidationException::withMessages(['status' => $e->getMessage()]),
         );
 
         // One error shape for the API: {"message": "..."}, never a class name or a stack trace.

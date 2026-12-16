@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\JobApplicationController;
+use App\Http\Controllers\JobApplicationStageController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Http\Controllers\RegisteredUserController;
 
@@ -18,5 +19,6 @@ Route::post('/register', [RegisteredUserController::class, 'store'])
 
 Route::middleware('auth')->group(function () {
     Route::resource('applications', JobApplicationController::class); // semua method ade
+    Route::post('/applications/{application}/stage', JobApplicationStageController::class)->name('applications.stage');
     Route::resource('companies', CompanyController::class)->only(['index', 'create', 'store', 'show']); // only 4 methods.
 });

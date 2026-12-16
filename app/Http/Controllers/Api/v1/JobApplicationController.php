@@ -60,7 +60,7 @@ class JobApplicationController extends Controller
     {
         Gate::authorize('view', $application);
 
-        $application->load(['company', 'tags']);
+        $application->load(['company', 'tags', 'statusChanges']);
 
         return JobApplicationResource::make($application);
     }

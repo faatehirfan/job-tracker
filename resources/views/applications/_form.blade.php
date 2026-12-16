@@ -48,9 +48,13 @@
         :value="old('applied_on', $application->applied_on?->format('Y-m-d'))"
     />
 
-    <label for="tags">Tags (separate with commas)</label>
-    <input id="tags" name="tags" type="text" value="{{ old('tags', $application->tags->pluck('name')->join(', ')) }}" placeholder="laravel, remote">
-    @error('tags') <small>{{ $message }}</small> @enderror
+    <flux:input
+        name="tags"
+        :label="__('Tags (separate with commas)')"
+        type="text"
+        :value="old('tags', $application->tags->pluck('name')->join(', '))"
+        placeholder="laravel, remote"
+    />
 
     <flux:textarea
         name="notes"
