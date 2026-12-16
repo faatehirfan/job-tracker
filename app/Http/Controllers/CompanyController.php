@@ -6,6 +6,7 @@ use App\Http\Requests\StoreCompany;
 use App\Models\Company;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class CompanyController extends Controller
@@ -37,6 +38,8 @@ class CompanyController extends Controller
 
     public function show(Company $company): View
     {
+        Gate::authorize('view', $company);
+
         return view('companies.show', ['company' => $company]);
     }
 }

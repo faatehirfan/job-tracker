@@ -33,7 +33,8 @@ test('index runs the same number of queries for 1 or 20 applications', function 
     $user = User::factory()->create();
     JobApplication::factory()->forUser($user)->count(20)->create();
 
-    $this->expectsDatabaseQueryCount(2);
+    // The applications, their companies, their tags.
+    $this->expectsDatabaseQueryCount(3);
 
     $this->actingAs($user)->get(route('applications.index'))->assertOk();
 });

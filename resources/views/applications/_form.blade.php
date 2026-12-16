@@ -48,6 +48,14 @@
         :value="old('applied_on', $application->applied_on?->format('Y-m-d'))"
     />
 
+    <flux:input
+        name="tags"
+        :label="__('Tags (separate with commas)')"
+        type="text"
+        :value="old('tags', $application->tags->pluck('name')->join(', '))"
+        placeholder="laravel, remote"
+    />
+
     <flux:textarea
         name="notes"
         :label="__('Notes')"

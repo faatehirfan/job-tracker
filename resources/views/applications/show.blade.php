@@ -67,6 +67,17 @@
                     </dd>
                 </div>
 
+                @if ($application->tags->isNotEmpty())
+                    <div class="sm:col-span-2">
+                        <dt class="text-sm font-medium text-zinc-500 dark:text-zinc-400">{{ __('Tags') }}</dt>
+                        <dd class="mt-1 flex flex-wrap gap-2">
+                            @foreach ($application->tags as $tag)
+                                <flux:badge color="zinc" size="sm">{{ $tag->name }}</flux:badge>
+                            @endforeach
+                        </dd>
+                    </div>
+                @endif
+
                 <div class="sm:col-span-2">
                     <dt class="text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                         {{ __('Notes') }}
@@ -77,5 +88,7 @@
                 </div>
             </dl>
         </div>
+
+        @include('applications._status-history')
     </div>
 @endsection

@@ -1,20 +1,24 @@
 <?php
 
-use App\Http\Controllers\Api\v1\JobApplicationController as ApiJobApplicationController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\JobApplicationController;
+use App\Http\Controllers\JobApplicationStageController;
 use Illuminate\Support\Facades\Route;
+use Laravel\Fortify\Http\Controllers\RegisteredUserController;
 
 Route::get('/', function () {
     return redirect()->route('applications.index');
 })->name('home');
 
+// Fortify registers POST /register without a throttle, and its service
+// provider boots before this file is loaded, so re-registering the route
+// here overrides Fortify's definition and adds rate limiting.
+Route::post('/register', [RegisteredUserController::class, 'store'])
+    ->middleware(['guest:'.config('fortify.guard'), 'throttle:register'])
+    ->name('register.store');
+
 Route::middleware('auth')->group(function () {
     Route::resource('applications', JobApplicationController::class); // semua method ade
+    Route::post('/applications/{application}/stage', JobApplicationStageController::class)->name('applications.stage');
     Route::resource('companies', CompanyController::class)->only(['index', 'create', 'store', 'show']); // only 4 methods.
-});
-
-// The JSON API, version 1. It uses the same session login as the pages above.
-Route::prefix('api/v1')->name('api.v1.')->middleware('auth')->group(function () {
-    Route::apiResource('applications', ApiJobApplicationController::class);
 });

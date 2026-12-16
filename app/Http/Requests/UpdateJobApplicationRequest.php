@@ -2,4 +2,14 @@
 
 namespace App\Http\Requests;
 
-class UpdateJobApplicationRequest extends StoreJobApplicationRequest {}
+use Illuminate\Support\Facades\Gate;
+
+class UpdateJobApplicationRequest extends StoreJobApplicationRequest
+{
+    public function authorize(): bool
+    {
+        Gate::authorize('update', $this->route('application'));
+
+        return true;
+    }
+}

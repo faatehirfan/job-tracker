@@ -23,7 +23,9 @@ class StoreCompany extends FormRequest
                 'required',
                 'string',
                 'max:255',
-                Rule::unique('companies', 'name')->where('user_id', $this->user()->id),
+                Rule::unique('companies', 'name')
+                    ->where('user_id', $this->user()->id)
+                    ->ignore($this->route('company')),
             ],
             'website' => ['nullable', 'url:http,https', 'max:255'],
             'location' => ['nullable', 'string', 'max:255'],

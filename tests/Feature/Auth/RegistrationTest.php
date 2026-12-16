@@ -31,3 +31,31 @@ it('rejects a duplicate email', function () {
 
     expect(User::where('email', 'taken@example.com')->count())->toBe(1);
 });
+
+it('throttles registration after five attempts per minute from the same ip', function () {
+    for ($i = 0; $i < 5; $i++) {
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.1'])
+            ->post(route('register.store'), [])
+            ->assertSessionHasErrors();
+    }
+
+    $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.1'])
+        ->post(route('register.store'), [])
+        ->assertTooManyRequests();
+});
+
+it('isolates registration rate limits by ip address', function () {
+    for ($i = 0; $i < 5; $i++) {
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.2'])
+            ->post(route('register.store'), [])
+            ->assertSessionHasErrors();
+    }
+
+    $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.2'])
+        ->post(route('register.store'), [])
+        ->assertTooManyRequests();
+
+    $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.3'])
+        ->post(route('register.store'), [])
+        ->assertSessionHasErrors();
+});

@@ -4,16 +4,22 @@ namespace App\Http\Controllers\Api\v1;
 
 use App\Enums\ApplicationStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreJobApplicationRequest;
+use App\Http\Requests\UpdateJobApplicationRequest;
 use App\Http\Resources\JobApplicationResource;
 use App\Models\JobApplication;
+use App\Services\JobApplicationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 class JobApplicationController extends Controller
 {
+    public function __construct(private readonly JobApplicationService $service) {}
+
     /**
      * GET /api/v1/applications: your applications, newest first, one page at a time.
      */
@@ -25,7 +31,7 @@ class JobApplicationController extends Controller
         ]);
 
         $applications = $request->user()->jobApplications()
-            ->with('company')
+            ->with(['company', 'tags'])
             ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
             ->latest()
             ->paginate($filters['per_page'] ?? 15)
@@ -37,12 +43,10 @@ class JobApplicationController extends Controller
     /**
      * POST /api/v1/applications
      */
-    public function store(Request $request): JsonResponse
+    public function store(StoreJobApplicationRequest $request): JsonResponse
     {
-        $validated = $request->validate($this->rules(), $this->messages());
-
-        $application = $request->user()->jobApplications()->create($validated);
-        $application->load('company');
+        $application = $this->service->create($request->user(), $request->validated());
+        $application->load(['company', 'tags']);
 
         return JobApplicationResource::make($application)
             ->response()
@@ -54,7 +58,9 @@ class JobApplicationController extends Controller
      */
     public function show(JobApplication $application): JobApplicationResource
     {
-        $application->load('company');
+        Gate::authorize('view', $application);
+
+        $application->load(['company', 'tags', 'statusChanges']);
 
         return JobApplicationResource::make($application);
     }
@@ -62,12 +68,10 @@ class JobApplicationController extends Controller
     /**
      * PUT or PATCH /api/v1/applications/{application}
      */
-    public function update(Request $request, JobApplication $application): JobApplicationResource
+    public function update(UpdateJobApplicationRequest $request, JobApplication $application): JobApplicationResource
     {
-        $validated = $request->validate($this->rules(), $this->messages());
-
-        $application->update($validated);
-        $application->load('company');
+        $this->service->update($application, $request->validated());
+        $application->load(['company', 'tags']);
 
         return JobApplicationResource::make($application);
     }
@@ -77,37 +81,10 @@ class JobApplicationController extends Controller
      */
     public function destroy(JobApplication $application): Response
     {
-        $application->delete();
+        Gate::authorize('delete', $application);
+
+        $this->service->delete($application);
 
         return response()->noContent();
-    }
-
-    /**
-     * The same rules and messages as the web controller. Week 5 moves them into one form request.
-     *
-     * @return array<string, mixed>
-     */
-    private function rules(): array
-    {
-        return [
-            'company_id' => ['required', 'exists:companies,id'],
-            'role_title' => ['required', 'string', 'max:255'],
-            'status' => ['required', Rule::enum(ApplicationStatus::class)],
-            'salary_min' => ['nullable', 'integer', 'min:0'],
-            'salary_max' => ['nullable', 'integer', 'gte:salary_min'],
-            'applied_on' => ['nullable', 'date'],
-            'notes' => ['nullable', 'string', 'max:5000'],
-        ];
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    private function messages(): array
-    {
-        return [
-            'company_id.exists' => 'The selected company does not exist.',
-            'salary_max.gte' => 'The maximum salary cannot be lower than the minimum salary.',
-        ];
     }
 }

@@ -44,6 +44,16 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(JobApplication::class);
     }
 
+    /**
+     * Typed for Larastan: without it, $user->tags()->firstOrCreate() returns a plain Model, with no $id.
+     *
+     * @return HasMany<Tag, $this>
+     */
+    public function tags(): HasMany
+    {
+        return $this->hasMany(Tag::class);
+    }
+
     // relationships user with company
     /** @return HasMany<Company, $this> */
     public function companies(): HasMany // 1 user has many company.

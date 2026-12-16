@@ -2,15 +2,13 @@
 
 namespace App\Providers;
 
-use App\Models\Company;
-use App\Models\JobApplication;
-use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -40,22 +38,11 @@ class AppServiceProvider extends ServiceProvider
             : null,
         );
 
-        Route::bind('company', function (string $value): Company {
-            /** @var User|null $user */
-            $user = Auth::user();
-
-            abort_if($user === null, 404);
-
-            return $user->companies()->findOrFail($value);
-        });
-
-        Route::bind('application', function (string $value): JobApplication {
-            /** @var User|null $user */
-            $user = Auth::user();
-
-            abort_if($user === null, 404);
-
-            return $user->jobApplications()->findOrFail($value);
+        /**
+         * Configure rate limiting for the API.
+         */
+        RateLimiter::for('api', function (Request $request) {
+            return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
     }
 }
