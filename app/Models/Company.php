@@ -20,6 +20,7 @@ class Company extends Model
         'location',
     ];
 
+    /** @return HasMany<JobApplication, $this> */
     public function jobApplications(): HasMany // 1 company has many job application.
     {
         return $this->hasMany(JobApplication::class);

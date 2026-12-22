@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\ApplicationStatus;
 use App\Models\Company;
 use App\Models\JobApplication;
+use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -17,7 +18,9 @@ class CompanySeeder extends Seeder
     {
         $user = User::where('email', config('demo.email'))->firstOrFail();
 
-        Company::factory()
+        $tags = Tag::factory()->count(5)->for($user)->create();
+
+        $companies = Company::factory()
             ->count(10)
             ->for($user)
             ->has(
@@ -30,5 +33,15 @@ class CompanySeeder extends Seeder
                     ),
             )
             ->create();
+
+        $companies->load('jobApplications');
+
+        foreach ($companies as $company) {
+            foreach ($company->jobApplications as $application) {
+                $application->tags()->attach(
+                    $tags->random(rand(1, 3))->pluck('id'),
+                );
+            }
+        }
     }
 }
