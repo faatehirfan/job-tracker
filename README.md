@@ -14,7 +14,7 @@ A full-stack Laravel application and versioned REST API designed to help job see
 
 | Applications Dashboard | Application Details |
 |:---:|:---:|
-| ![Applications list view](docs/images/applications-index.png) | ![Application detail and stage history](docs/images/application-detail.png) |
+| ![Applications list view](docs/images/applications-index.png) | ![Application detail and stage history](docs/images/applications-detail.png) |
 
 | Companies Directory |
 |:---:|
